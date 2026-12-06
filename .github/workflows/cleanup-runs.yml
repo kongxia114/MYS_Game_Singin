@@ -1,0 +1,52 @@
+name: Cleanup Old Workflow Runs
+
+on:
+  workflow_dispatch:
+    inputs:
+      delete_pages:
+        description: '删除最旧的多少页（每页 100 条，0 = 只统计）'
+        required: true
+        default: '3'
+      target_workflow:
+        description: '清理哪个 workflow'
+        type: choice
+        default: all
+        options:
+          - all
+          - run.yml
+          - release.yml
+          - cleanup-runs.yml
+      dry_run:
+        description: '只预览，不真正删除'
+        type: boolean
+        default: true
+      allow_all:
+        description: '允许删光全部已完成记录（危险）'
+        type: boolean
+        default: false
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '20'
+
+      - name: Cleanup old runs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          TARGET_WORKFLOW: ${{ inputs.target_workflow }}
+          DELETE_PAGES: ${{ inputs.delete_pages }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          ALLOW_ALL: ${{ inputs.allow_all }}
+        run: node scripts/cleanup-runs.mjs

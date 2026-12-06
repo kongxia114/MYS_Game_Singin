@@ -116,6 +116,17 @@
           run: node main.js
    ```
 
+## 清理旧运行记录
+
+Actions 页面运行 **Cleanup Old Workflow Runs**（手动触发）：
+
+- `delete_pages`: 删除最旧的多少页，每页 100 条，`0` 只统计
+- `target_workflow`: `all` / `run.yml` / `release.yml` / `cleanup-runs.yml`
+- `dry_run`: 默认 `true`，只预览不删除；确认后改成 `false`
+- `allow_all`: 只有要删光全部已完成记录时才勾选
+
+只删除 `completed` 状态的记录，不会动正在运行的任务。
+
 ## 本地部署
 
 1. **安装 Node.js**:
