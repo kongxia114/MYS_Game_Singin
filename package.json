@@ -1,0 +1,25 @@
+{
+  "name": "mihoyo-sign-in",
+  "version": "1.2.0",
+  "description": "米游社 / 云原神 / 云崩铁 自动签到",
+  "main": "main.js",
+  "type": "module",
+  "scripts": {
+    "start": "node main.js",
+    "test": "node --test",
+    "login": "node scripts/get-cookie.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "axios": "^1.12.2",
+    "md5": "^2.3.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.1"
+  }
+}
