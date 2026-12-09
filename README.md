@@ -10,17 +10,6 @@
 - **本地部署**: 可以在本地或服务器上运行脚本
 - **GitHub Actions 部署**: 可以通过 GitHub Actions 定期自动运行签到任务
 
-## 支持的游戏
-
-| 游戏 | game_biz | 签到接口 |
-|---|---|---|
-| 原神 | `hk4e_cn` | `/event/luna/sign`（`x-rpc-signgame: hk4e`） |
-| 崩坏：星穹铁道 | `hkrpg_cn` | `/event/luna/sign` |
-| 绝区零（`/zzz/`） | `nap_cn` | `/event/luna/zzz/sign`（`x-rpc-signgame: zzz`） |
-| 星布谷地（`/planet/`） | `hyg_cn` | `/event/luna/hyg/sign`（`x-rpc-signgame: hyg`） |
-
-> 这里只做**游戏内奖励签到**。米游社社区/酒馆的米游币签到是另一套 BBS 接口，需要 `stoken`，不在本脚本范围内。
-
 ## 免责声明
 本脚本仅供交流测试使用。因使用本脚本而产生的任何问题，作者概不负责。官方可能更改接口导致脚本失效，脚本失效会尽快更新，但不保证第一时间。请低调使用，如有不同意，请关闭并停止使用。
 
@@ -166,6 +155,7 @@ Actions 页面运行 **Cleanup Old Workflow Runs**（手动触发）：
 
 ## 协议与旧平台记录
 
+- [支持的游戏](docs/supported-games.md)：四个游戏的 `game_biz`、`act_id`、签到接口和请求头
 - [签到协议速查](docs/signin-protocol.md)：接口、DS 签名、Cookie 字段、返回码、云游戏
 - [OneTool mihoyo 模块观察](docs/onetool-mihoyo.md)：旧代挂平台加密模块的分析结论与替代方案
 
