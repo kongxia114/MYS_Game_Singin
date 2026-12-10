@@ -78,8 +78,14 @@
 
     on:
       schedule:
-        - cron: '20 23 * * *' # 每天UTC 23:20, 对应北京时间7:20，实际运行时间有偏差。
+        - cron: '20 23 * * *' # 07:20 北京时间
+        - cron: '20 5 * * *'  # 13:20 北京时间（保底）
+        - cron: '20 11 * * *' # 19:20 北京时间（保底）
       workflow_dispatch: # 允许手动触发
+
+    concurrency:
+      group: mihoyo-sign-in
+      cancel-in-progress: false
 
     jobs:
       build-and-run:
