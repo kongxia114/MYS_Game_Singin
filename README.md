@@ -105,6 +105,20 @@
           run: node main.js
    ```
 
+### 保底执行
+
+`run.yml` 现在每天触发 3 次（北京时间）：
+
+```text
+07:20 / 13:20 / 19:20
+```
+
+- 后两次是保底：如果前一次被 GitHub 延迟或漏掉，后面会再检查并补签
+- 已签到的账号会自动跳过，重复运行不会重复领奖
+- `concurrency` 会让多次触发排队执行，避免并发签到
+
+> GitHub 的 `schedule` 仍可能整体延迟或丢弃。如果要更强保证，可以用外部定时器（cron-job.org / Cloudflare Worker）调用 `workflow_dispatch`。
+
 ## 清理旧运行记录
 
 Actions 页面运行 **Cleanup Old Workflow Runs**（手动触发）：

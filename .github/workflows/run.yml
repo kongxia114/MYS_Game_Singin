@@ -2,8 +2,17 @@ name: MiHoYo Sign-In Script
 
 on:
   schedule:
-    - cron: '20 23 * * *' # 每天UTC 23:20, 对应北京时间7:20，实际运行时间有偏差。
+    # 每天 3 次，后两次是保底：如果前一次被 GitHub 延迟/漏掉，后续会补上。
+    # 已签到的账号会自动跳过，不会重复领取。
+    - cron: '20 23 * * *' # 07:20 北京时间
+    - cron: '20 5 * * *'  # 13:20 北京时间
+    - cron: '20 11 * * *' # 19:20 北京时间
   workflow_dispatch: # 允许手动触发
+
+concurrency:
+  # 多次定时/手动同时触发时排队执行，避免并发签到
+  group: mihoyo-sign-in
+  cancel-in-progress: false
 
 jobs:
   build-and-run:
