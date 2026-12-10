@@ -1,13 +1,22 @@
-name: ign-In Script
+name: MiHoYo Sign-In Script
 
 on:
   schedule:
     # 每天 3 次，后两次是保底：如果前一次被 GitHub 延迟/漏掉，后续会补上。
-    # 已签到的账号会自动跳过，不会重复领取。
+    # 当天已经成功跑过时，后续触发会直接跳过主任务。
     - cron: '20 23 * * *' # 07:20 北京时间
     - cron: '20 5 * * *'  # 13:20 北京时间
     - cron: '20 11 * * *' # 19:20 北京时间
-  workflow_dispatch: # 允许手动触发
+  workflow_dispatch:
+    inputs:
+      force:
+        description: '忽略“今天已成功”，强制再跑一次'
+        type: boolean
+        default: false
+
+permissions:
+  actions: read
+  contents: read
 
 concurrency:
   # 多次定时/手动同时触发时排队执行，避免并发签到
@@ -15,7 +24,52 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      should_run: ${{ steps.guard.outputs.should_run }}
+    steps:
+      - name: Check today's sign-in
+        id: guard
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.repository.default_branch || 'master' }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          if [ "$FORCE" = "true" ]; then
+            echo "force=true，跳过今日成功检查"
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          START_UTC=$(TZ=Asia/Hong_Kong date -d 'today 00:00' -u +%Y-%m-%dT%H:%M:%SZ)
+          RESP=$(curl -sS -G \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            --data-urlencode "branch=$BRANCH" \
+            --data-urlencode "status=success" \
+            --data-urlencode "created=>=$START_UTC" \
+            --data-urlencode "per_page=1" \
+            "https://api.github.com/repos/$REPO/actions/workflows/run.yml/runs")
+
+          COUNT=$(printf '%s' "$RESP" | jq -r '.total_count // 0' 2>/dev/null || echo 0)
+          if ! printf '%s' "$COUNT" | grep -Eq '^[0-9]+$'; then
+            COUNT=0
+          fi
+
+          echo "today_start=$START_UTC success_count=$COUNT"
+          if [ "$COUNT" -gt 0 ]; then
+            echo "今天已有成功记录，跳过主任务"
+            echo "should_run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "今天还没有成功记录，执行签到"
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+          fi
+
   build-and-run:
+    needs: check
+    if: needs.check.outputs.should_run == 'true'
     runs-on: ubuntu-latest
 
     steps:
