@@ -207,7 +207,7 @@ MIHOYO_APP_VERSION=2.117.0 MIHOYO_WEB_SALT=4751cb5557bfad5e249e58462c39fb0a node
 - **2025-09-17**: v1.1.0 增加云原神云崩铁签到功能。
 - **2026-11-26**: v1.2.0 修复签到整体失效：更新客户端版本与网页端 Salt；改用通用 `/event/luna/sign` 接口并先查询签到状态；补齐 Cookie 完整性检查与 `-100` 提示；支持本地 Cookie 文件；失败时返回非 0 退出码。
 - **2026-12-05**: v1.3.0 增加绝区零（`/zzz/`）和星布谷地（`/planet/`）游戏签到；支持 `更新TOKEN.txt` 作为本地 Cookie 文件；补充协议文档。
-
+- **2026-12-10**: v1.3.1 添加登录保底机制防止当天没有运行actions
 ## 致谢与版权说明
 
 本项目基于 [GildedFlames/MYS_Game_Singin](https://github.com/GildedFlames/MYS_Game_Singin) 进行 Fork 和个性化配置。
